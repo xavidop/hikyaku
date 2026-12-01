@@ -55,8 +55,7 @@ func integrationStore(t *testing.T, addr string) *Store {
 // reaches: a real server's clock cannot be moved, but its TTLs can.
 func shiftTTLs(ctx context.Context, c *goredis.Client, d time.Duration) error {
 	iter := c.Scan(ctx, 0, "*", 1000).Iterator()
-	for iter.Next(ctx) {
-		k := iter.Val()
+	for k := range iter.Vals(ctx) {
 		ttl, err := c.PTTL(ctx, k).Result()
 		if err != nil {
 			return err

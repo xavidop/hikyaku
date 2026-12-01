@@ -264,14 +264,30 @@ func TestSourcePersistentSessionKeepsMessagesWhileDown(t *testing.T) {
 				b.publish(fmt.Sprintf("orders/%d", i), fmt.Sprintf("while down %d", i), 1, false)
 			}
 			out, _ := run(t, newTestSource(t, cfg))
-			var bodies []string
-			for range 3 {
+			// The new source subscribes while the broker sends the queued
+			// messages. mochi answers a SUBSCRIBE whose packet ID is one of
+			// its own in-flight messages with 0x91, an MQTT 5 code, even to an
+			// MQTT 3.1.1 client. paho.mqtt.golang (1.5.2 on) calls that SUBACK
+			// malformed and drops the connection, so the source reconnects
+			// and the broker sends again what was not acknowledged yet.
+			got := map[string]bool{}
+			for len(got) < 3 {
 				env := recv(t, out)
-				bodies = append(bodies, string(env.Body))
+				got[string(env.Body)] = true
 				settle(env, envelope.Delivered)
 			}
-			assert.ElementsMatch(t, []string{"while down 0", "while down 1", "while down 2"}, bodies)
-			eventuallyInflight(t, b, id, 0)
+			assert.Equal(t, map[string]bool{"while down 0": true, "while down 1": true, "while down 2": true}, got)
+			require.Eventually(t, func() bool {
+				for {
+					select {
+					case env := <-out:
+						assert.Contains(t, got, string(env.Body), "only a message sent while down comes again")
+						settle(env, envelope.Delivered)
+					default:
+						return b.inflight(id) == 0
+					}
+				}
+			}, 5*time.Second, 5*time.Millisecond, "the broker still holds unacknowledged messages for %s", id)
 		})
 	}
 }
