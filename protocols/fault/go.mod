@@ -1,6 +1,6 @@
 module github.com/xavidop/hikyaku/protocols/fault
 
-go 1.27
+go 1.27.0
 
 require (
 	github.com/stretchr/testify v1.12.1
