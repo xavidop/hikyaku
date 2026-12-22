@@ -3,7 +3,7 @@ module github.com/xavidop/hikyaku/protocols/ws
 go 1.27.0
 
 require (
-	github.com/coder/websocket v1.8.16
+	github.com/coder/websocket v1.8.17
 	github.com/stretchr/testify v1.12.1
 	github.com/xavidop/hikyaku v0.0.0
 )
