@@ -120,12 +120,12 @@ jobs:
         # The version is pinned for reproducibility (.golangci.yml names this
         # file as the place to keep it); the timeout lives in .golangci.yml
         # (run.timeout).
-        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
           version: v2.15.0
           working-directory: ${{ matrix.dir }}
       - name: golangci-lint (integration build tag)
-        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
           version: v2.15.0
           working-directory: ${{ matrix.dir }}
